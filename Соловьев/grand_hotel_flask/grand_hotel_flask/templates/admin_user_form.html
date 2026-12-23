@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'add' %}Добавление{% else %}Редактирование{% endif %} пользователя — Гранд Отель{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>{% if mode == 'add' %}Добавление пользователя{% else %}Редактирование: {{ user.login }}{% endif %}</h2>
+
+  {% if error %}
+  <div class="alert alert--error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% if mode == 'add' %}
+    <div class="form-group">
+      <label for="login">Логин <span class="req">*</span></label>
+      <input type="text" id="login" name="login" class="form-control" required
+             value="{{ request.form.get('login', '') }}" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="password">Пароль <span class="req">*</span></label>
+      <input type="password" id="password" name="password" class="form-control" required
+             minlength="6" autocomplete="new-password">
+      <p class="hint">Не менее 6 символов, буква и цифра. При первом входе потребуется смена пароля.</p>
+    </div>
+    {% endif %}
+
+    <div class="form-group">
+      <label for="full_name">ФИО <span class="req">*</span></label>
+      <input type="text" id="full_name" name="full_name" class="form-control" required
+             value="{{ request.form.get('full_name', '') or (user.full_name if user else '') }}">
+    </div>
+
+    <div class="form-group">
+      <label for="role">Роль <span class="req">*</span></label>
+      <select id="role" name="role" class="form-control">
+        {% set current_role = request.form.get('role', '') or (user.role if user else '') %}
+        <option value="Пользователь" {% if current_role == 'Пользователь' %}selected{% endif %}>Пользователь</option>
+        <option value="Администратор" {% if current_role == 'Администратор' %}selected{% endif %}>Администратор</option>
+      </select>
+    </div>
+
+    {% if mode == 'edit' %}
+    <div class="form-group">
+      <label for="new_password">Новый пароль (оставьте пустым, чтобы не менять)</label>
+      <input type="password" id="new_password" name="new_password" class="form-control"
+             minlength="6" autocomplete="new-password">
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="is_blocked" name="is_blocked" value="1"
+             {% if user.is_blocked %}checked{% endif %}>
+      <label for="is_blocked">Учётная запись заблокирована</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="reset_attempts" name="reset_attempts" value="1">
+      <label for="reset_attempts">Сбросить счётчик неудачных попыток</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="must_change_password" name="must_change_password" value="1"
+             {% if user.must_change_password %}checked{% endif %}>
+      <label for="must_change_password">Требовать смену пароля при следующем входе</label>
+    </div>
+    {% endif %}
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn--gold">
+        {% if mode == 'add' %}Добавить{% else %}Сохранить{% endif %}
+      </button>
+      <a href="{{ url_for('admin_users') }}" class="btn btn--navy">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="\\192.168.3.250\Veda\4 Курс\ИСП 44\Проектирование и разработка веб-приложений\Работы студентов\Соловьев\8\production.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="2258"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="customer_order" custom_title="0" dock_id="1" table="4,14:maincustomer_order"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000012e00ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">WITH last_price AS (
+  SELECT p.nomenclature_id, p.price_value FROM price p
+  WHERE p.price_date = (SELECT MAX(price_date) FROM price x WHERE x.nomenclature_id = p.nomenclature_id)
+),
+material_cost AS (
+  SELECT sm.specification_id, SUM(sm.quantity * lp.price_value) AS cost
+  FROM specification_material sm JOIN last_price lp ON lp.nomenclature_id = sm.material_id
+  GROUP BY sm.specification_id
+),
+operation_cost AS (
+  SELECT so.specification_id, SUM(so.time_norm * so.quantity * lp.price_value) AS cost
+  FROM specification_operation so JOIN last_price lp ON lp.nomenclature_id = so.operation_id
+  GROUP BY so.specification_id
+)
+SELECT co.customer_order_id, co.order_number, p.partner_name, n.nomenclature_name AS product,
+       coi.quantity,
+       COALESCE(mc.cost,0) AS material_cost_per_unit,
+       COALESCE(oc.cost,0) AS operation_cost_per_unit,
+       ROUND(coi.quantity * (COALESCE(mc.cost,0) + COALESCE(oc.cost,0)),2) AS total_cost
+FROM customer_order co
+JOIN partner p               ON p.partner_id = co.partner_id
+JOIN customer_order_item coi ON coi.customer_order_id = co.customer_order_id
+JOIN nomenclature n          ON n.nomenclature_id = coi.product_id
+JOIN specification s         ON s.product_id = coi.product_id
+LEFT JOIN material_cost mc   ON mc.specification_id = s.specification_id
+LEFT JOIN operation_cost oc  ON oc.specification_id = s.specification_id
+ORDER BY co.customer_order_id;
+</sql><current_tab id="0"/></tab_sql></sqlb_project>

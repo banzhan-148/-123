@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Бронирование номера {{ room.number }} — Гранд Отель{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>Бронирование: № {{ room.number }} ({{ room.room_type }})</h2>
+  <p class="hint" style="margin-bottom:16px;">
+    {{ room.capacity }} гостя(ей) ·
+    {{ "{:,.0f}".format(room.price_per_night).replace(",", " ") }} ₽ / ночь ·
+    скидка 10% от 7 ночей
+  </p>
+
+  {% if error %}
+  <div class="alert alert--error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    <div class="form-group">
+      <label for="guest_name">Имя гостя <span class="req">*</span></label>
+      <input type="text" id="guest_name" name="guest_name" class="form-control" required
+             value="{{ request.form.get('guest_name', session.full_name) }}">
+    </div>
+    <div class="form-group">
+      <label for="check_in">Дата заезда <span class="req">*</span></label>
+      <input type="date" id="check_in" name="check_in" class="form-control" required
+             value="{{ request.form.get('check_in', '') }}">
+    </div>
+    <div class="form-group">
+      <label for="check_out">Дата выезда <span class="req">*</span></label>
+      <input type="date" id="check_out" name="check_out" class="form-control" required
+             value="{{ request.form.get('check_out', '') }}">
+    </div>
+    <div class="btn-row">
+      <button type="submit" class="btn btn--gold">Создать бронирование</button>
+      <a href="{{ url_for('rooms') }}" class="btn btn--navy">Назад к номерам</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

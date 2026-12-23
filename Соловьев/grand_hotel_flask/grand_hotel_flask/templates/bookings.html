@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Бронирования — Гранд Отель{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Бронирования</h1>
+    <p class="page-sub" style="margin-bottom:0;">
+      {% if session.role == 'Администратор' %}Все бронирования гостиницы{% else %}Ваши бронирования{% endif %}
+    </p>
+  </div>
+  <a href="{{ url_for('rooms') }}" class="btn btn--gold">Новое бронирование</a>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Номер</th>
+        <th>Тип</th>
+        <th>Гость</th>
+        {% if session.role == 'Администратор' %}<th>Сотрудник</th>{% endif %}
+        <th>Заезд</th>
+        <th>Выезд</th>
+        <th>Сумма</th>
+        <th>Статус</th>
+        <th>Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td>{{ b.id }}</td>
+        <td><strong>{{ b.room_number }}</strong></td>
+        <td>{{ b.room_type }}</td>
+        <td>{{ b.guest_name }}</td>
+        {% if session.role == 'Администратор' %}<td>{{ b.user_login }}</td>{% endif %}
+        <td>{{ b.check_in }}</td>
+        <td>{{ b.check_out }}</td>
+        <td>{{ "{:,.0f}".format(b.total_cost).replace(",", " ") }} ₽</td>
+        <td>
+          {% if b.status == 'Активно' %}
+          <span class="badge badge--active">Активно</span>
+          {% else %}
+          <span class="badge badge--cancel">{{ b.status }}</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if b.status == 'Активно' %}
+          <form method="post" action="{{ url_for('cancel_booking', booking_id=b.id) }}"
+                onsubmit="return confirm('Отменить бронирование?');">
+            <button type="submit" class="btn btn--danger btn--sm">Отменить</button>
+          </form>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="10" style="text-align:center;color:var(--muted);padding:28px;">
+          Бронирований пока нет.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

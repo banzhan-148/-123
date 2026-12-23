@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Рабочий стол — Гранд Отель{% endblock %}
+{% block content %}
+<h1 class="page-title">Рабочий стол</h1>
+<p class="page-sub">
+  Добро пожаловать, <strong>{{ session.full_name }}</strong>
+  ({{ session.role }})
+</p>
+
+<div class="cards">
+  <div class="card">
+    <div class="stat">{{ rooms_count }}</div>
+    <h3>Номера</h3>
+    <p>Доступные номера гостиницы</p>
+    <a href="{{ url_for('rooms') }}" class="btn btn--gold btn--sm">Смотреть</a>
+  </div>
+
+  <div class="card">
+    <div class="stat">{{ my_bookings }}</div>
+    <h3>Мои бронирования</h3>
+    <p>Активные бронирования</p>
+    <a href="{{ url_for('bookings') }}" class="btn btn--navy btn--sm">Открыть</a>
+  </div>
+
+  {% if session.role == 'Администратор' %}
+  <div class="card">
+    <div class="stat">{{ users_count }}</div>
+    <h3>Пользователи</h3>
+    <p>Управление учётными записями</p>
+    <a href="{{ url_for('admin_users') }}" class="btn btn--gold btn--sm">Управление</a>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h3>Безопасность</h3>
+    <p>
+      После 3 неудачных попыток входа учётная запись блокируется.
+      Также — при отсутствии входа более 1 месяца.
+    </p>
+    <a href="{{ url_for('change_password') }}" class="btn btn--navy btn--sm">Сменить пароль</a>
+  </div>
+</div>
+{% endblock %}

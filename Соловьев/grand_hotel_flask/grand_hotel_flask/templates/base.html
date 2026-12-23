@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Гранд Отель{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if session.get('user_id') %}
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a href="{{ url_for('dashboard') }}" class="logo">
+        <span class="logo__mark">G</span>
+        <span class="logo__text">Гранд Отель</span>
+      </a>
+      <nav class="topbar__nav">
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Рабочий стол</a>
+        <a href="{{ url_for('rooms') }}" class="{% if request.endpoint in ('rooms', 'book_room') %}active{% endif %}">Номера</a>
+        <a href="{{ url_for('bookings') }}" class="{% if request.endpoint == 'bookings' %}active{% endif %}">Бронирования</a>
+        {% if session.get('role') == 'Администратор' %}
+        <a href="{{ url_for('admin_users') }}" class="{% if request.endpoint and request.endpoint.startswith('admin') %}active{% endif %}">Пользователи</a>
+        {% endif %}
+        <a href="{{ url_for('change_password') }}">Пароль</a>
+        <a href="{{ url_for('logout') }}" class="btn btn--outline btn--sm">Выйти</a>
+      </nav>
+    </div>
+  </header>
+  {% endif %}
+
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash flash--{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer-min">
+    <p>Гранд Отель · Система управления гостиницей · Лабораторная работа 7</p>
+  </footer>
+</body>
+</html>

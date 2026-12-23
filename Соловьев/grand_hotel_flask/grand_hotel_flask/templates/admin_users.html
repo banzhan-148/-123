@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Пользователи — Гранд Отель{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Пользователи</h1>
+    <p class="page-sub" style="margin-bottom:0;">Управление учётными записями сотрудников</p>
+  </div>
+  <a href="{{ url_for('admin_add_user') }}" class="btn btn--gold">+ Добавить пользователя</a>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Логин</th>
+        <th>ФИО</th>
+        <th>Роль</th>
+        <th>Статус</th>
+        <th>Попытки</th>
+        <th>Последний вход</th>
+        <th>Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td><strong>{{ u.login }}</strong></td>
+        <td>{{ u.full_name }}</td>
+        <td>
+          {% if u.role == 'Администратор' %}
+          <span class="badge badge--admin">Администратор</span>
+          {% else %}
+          <span class="badge badge--user">Пользователь</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if u.is_blocked %}
+          <span class="badge badge--block">Заблокирован</span>
+          {% else %}
+          <span class="badge badge--ok">Активен</span>
+          {% endif %}
+        </td>
+        <td>{{ u.failed_attempts }}</td>
+        <td>{{ u.last_login or '—' }}</td>
+        <td>
+          <div class="actions">
+            <a href="{{ url_for('admin_edit_user', user_id=u.id) }}" class="btn btn--navy btn--sm">Изменить</a>
+            {% if u.is_blocked %}
+            <form method="post" action="{{ url_for('admin_unblock_user', user_id=u.id) }}" style="display:inline;">
+              <button type="submit" class="btn btn--gold btn--sm">Разблокировать</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
